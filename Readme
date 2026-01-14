@@ -1,0 +1,94 @@
+# AWS VPC with Public & Private Subnets, Bastion Host, NAT Gateway
+
+This project demonstrates how to design and configure an AWS VPC with:
+- Public and Private subnets
+- Internet Gateway
+- NAT Gateway
+- Bastion (Jump) Server
+- Secure access to private EC2 instances
+
+---
+
+## 🏗️ Architecture Overview
+
+- **VPC CIDR:** `192.168.0.0/16`
+- **Public Subnet:** `192.168.1.0/24`
+- **Private Subnet:** `192.168.2.0/24`
+- **Bastion Host:** Public Subnet
+- **Private EC2 Instance:** Private Subnet
+- **Internet Access:** Via IGW & NAT Gateway
+
+---
+
+## 🧩 Step-by-Step Implementation
+
+### 1️⃣ Create VPC
+- CIDR Block: `192.168.0.0/16`
+- Enable **DNS Hostnames**
+
+---
+
+### 2️⃣ Create Internet Gateway
+- Create an **Internet Gateway**
+- Attach it to the VPC
+
+---
+
+### 3️⃣ Create Subnets
+- **Public Subnet:** `192.168.1.0/24`
+- **Private Subnet:** `192.168.2.0/24`
+
+---
+
+### 4️⃣ Create NAT Gateway
+- Allocate an **Elastic IP**
+- Create **NAT Gateway** in the **Public Subnet**
+- Associate the Elastic IP ( Automatically allocate too)
+
+---
+
+### 5️⃣ Create Route Tables
+
+#### Public Route Table
+- Route: `0.0.0.0/0` → **Internet Gateway**
+- Associate with **Public Subnet**
+
+#### Private Route Table
+- Route: `0.0.0.0/0` → **NAT Gateway**
+- Associate with **Private Subnet**
+
+---
+
+### 6️⃣ Create Security Group
+- Allow **SSH (22)** from your IP
+- Apply to both EC2 instances
+
+---
+
+### 7️⃣ Launch EC2 Instances
+
+#### Bastion / Jump Server
+- OS: **RedHat Linux**
+- Subnet: **Public Subnet**
+- Public IP: Enabled
+- Accessible from the internet
+
+#### Private EC2 Instance
+- OS: **RedHat Linux**
+- Subnet: **Private Subnet**
+- No Public IP
+- Not accessible from the internet
+
+---
+
+## 🔐 Connecting to Private EC2 via Bastion Host
+
+### Step 1: Connect to Bastion Server
+```bash
+ssh -i bastion-key.pem ec2-user@<BASTION_PUBLIC_IP>
+sudo -s
+vi keypair.pem
+chmod 400 keypair.pem
+ssh -i keypair.pem ec2-user@private_IP (Private EC2 Instance)
+
+
