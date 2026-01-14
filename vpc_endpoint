@@ -1,0 +1,71 @@
+## 🔗 VPC Endpoints (S3 & EC2)
+
+This section demonstrates how AWS VPC Endpoints enable private connectivity to AWS services **without using the public internet or NAT Gateway**.
+
+---
+
+### 🛠️ Prerequisites
+- Private EC2 instance accessed via Bastion Host
+- AWS CLI installed on EC2
+- IAM Role with S3 permissions attached to EC2 instance
+
+---
+
+### 1️⃣ Login to Private EC2 via Bastion
+```bash
+ssh -i bastion.pem ec2-user@<PRIVATE_IP>
+
+
+2️⃣ Verify / Install AWS CLI
+aws --version
+
+3️⃣ IAM Role Configuration
+
+Create an IAM Role
+  Trusted entity: EC2
+  Permissions: AmazonS3FullAccess
+
+Attach role to the private EC2 instance
+
+4️⃣ Access S3 Using NAT Gateway (Before Endpoint)
+aws s3 ls
+aws s3 mb s3://endpointdemobkt
+( if still not able to access than do aws configure provide access key and secret key )
+
+✅ Works because NAT route exists in the Private Route Table.
+
+5️⃣ Remove NAT Route
+
+Remove 0.0.0.0/0 → NAT Gateway from Private Route Table
+
+aws s3 ls
+
+  ❌ This will fail because private subnet has no internet access.
+
+6️⃣ Create VPC Endpoint for S3
+
+Endpoint Type: Gateway
+Service: S3
+VPC: Mumbai Region VPC ( VPC name )
+Route Table: Private Route Table
+
+AWS automatically adds the S3 endpoint route.
+
+7️⃣ Verify Access via VPC Endpoint
+aws s3 ls
+
+
+✅ Works again using VPC Endpoint, without NAT or internet.
+
+🔒 Important Notes
+
+VPC Endpoints allow access only to AWS services ,No access to the public internet
+Improves security, performance, and reduces NAT costs
+
+8️⃣ EC2 Interface Endpoint (Optional)
+
+Launch Amazon Linux 2023 instance
+
+Create EC2 Interface Endpoint
+
+Enable private connectivity to EC2 APIs without internet access
